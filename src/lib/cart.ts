@@ -92,5 +92,5 @@ export function orderTotalCents(
   const sub = subtotalCents(cart);
   const disc = discountCents(sub, coupon);
   const taxable = sub - disc;
-  return taxable + taxCents(taxable, rateBps);
+  return taxable + taxCents(taxable, rateBps); //Tax computed after discount per ticket
 }
