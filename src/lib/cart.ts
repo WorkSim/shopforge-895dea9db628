@@ -20,12 +20,17 @@ export function addToCart(
   product: Product,
   qty: number
 ): CartLine[] {
-  const existing = cart.find((line) => line.productId === product.id);
-  const totalQty = (existing?.qty ?? 0) + qty;
-  if (existing) {
-    return cart.map((line) =>
-      line.productId === product.id ? { ...line, qty: totalQty } : line
-    );
+
+  //First, we check if product is in stock
+  if (product.stock != 0) {
+    const existing = cart.find((line) => line.productId === product.id);
+
+    const totalQty = (existing?.qty ?? 0) + qty;
+    if (existing) {
+      return cart.map((line) =>
+        line.productId === product.id ? { ...line, qty: totalQty } : line
+      );
+    }
   }
   return [...cart, { productId: product.id, qty }];
 }
