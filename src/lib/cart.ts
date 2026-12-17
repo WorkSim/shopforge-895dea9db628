@@ -60,10 +60,11 @@ export function discountCents(
   coupon: Coupon | null
 ): number {
   if (!coupon) return 0;
+  // percent coupons are applied against subtotal
   if (coupon.type === "percent") {
     if (coupon.value > 0 && coupon.value < 100) {
       return Math.round(subtotal * coupon.value / 100);
-    } // percent coupons are applied against subtotal
+    }
   }
   // fixed — cap at subtotal so discount never exceeds what's owed
   return Math.min(coupon.value, subtotal);
@@ -91,5 +92,5 @@ export function orderTotalCents(
   const sub = subtotalCents(cart);
   const disc = discountCents(sub, coupon);
   const taxable = sub - disc;
-  return taxable + taxCents(sub, rateBps);
+  return taxable + taxCents(taxable, rateBps);
 }
