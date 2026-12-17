@@ -21,11 +21,14 @@ export function addToCart(
   qty: number
 ): CartLine[] {
 
-  //First, we check if product is in stock
-  if (product.stock != 0) {
-    const existing = cart.find((line) => line.productId === product.id);
+  const existing = cart.find((line) => line.productId === product.id);
 
-    const totalQty = (existing?.qty ?? 0) + qty;
+  const totalQty = (existing?.qty ?? 0) + qty;
+
+  if (product.stock < totalQty) {
+    throw new Error("out of stock");
+  } else {
+
     if (existing) {
       return cart.map((line) =>
         line.productId === product.id ? { ...line, qty: totalQty } : line
