@@ -20,12 +20,20 @@ export function addToCart(
   product: Product,
   qty: number
 ): CartLine[] {
+
   const existing = cart.find((line) => line.productId === product.id);
+
   const totalQty = (existing?.qty ?? 0) + qty;
-  if (existing) {
-    return cart.map((line) =>
-      line.productId === product.id ? { ...line, qty: totalQty } : line
-    );
+
+  if (product.stock < totalQty) {
+    throw new Error("out of stock");
+  } else {
+
+    if (existing) {
+      return cart.map((line) =>
+        line.productId === product.id ? { ...line, qty: totalQty } : line
+      );
+    }
   }
   return [...cart, { productId: product.id, qty }];
 }
@@ -53,7 +61,9 @@ export function discountCents(
 ): number {
   if (!coupon) return 0;
   if (coupon.type === "percent") {
-    return Math.round(subtotal * coupon.value / 100); // percent coupons are applied against subtotal
+    if (coupon.value > 0 && coupon.value < 100) {
+      return Math.round(subtotal * coupon.value / 100);
+    } // percent coupons are applied against subtotal
   }
   // fixed — cap at subtotal so discount never exceeds what's owed
   return Math.min(coupon.value, subtotal);
